@@ -1,0 +1,25 @@
+name: Fetch NBA Data Nightly
+on:
+  schedule:
+    - cron: '0 7 * * *'  # 3am ET
+  workflow_dispatch:
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: mkdir -p data
+      - name: Fetch
+        run: |
+          curl -s -H "Referer: https://nba.com" \
+          "https://stats.nba.com/stats/leaguedashplayerstats?Season=2025-26&SeasonType=Regular+Season&PerMode=PerGame" \
+          -o data/2026-averages.json
+          curl -s -H "Referer: https://nba.com" \
+          "https://stats.nba.com/stats/leaguedashplayerstats?Season=2025-26&SeasonType=Playoffs&LastNGames=15&PerMode=PerGame" \
+          -o data/last15-playoffs.json
+      - run: |
+          git config user.name "Legendary Bot"
+          git add data/
+          git commit -m "Update $(date -u +%Y-%m-%d)" || exit 0
+          git push
